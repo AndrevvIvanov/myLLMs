@@ -12,3 +12,8 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+#чекпоинты моделей
+*.pt
+*.pth
+*.bin

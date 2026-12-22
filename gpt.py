@@ -23,13 +23,13 @@ class GPT(nn.Module):
         self.decoders = nn.Sequential(*[Decoder(num_heads, emb_size, head_size, max_seq_len, dropout) for _ in range(num_layers)])
         self.linear = nn.Linear(emb_size, vocab_size)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        token_embeddings = self.tokenEmbeddings_layer(x)
-        positional_embeddings = self.positionalEmbeddings_layer(x.shape[1])
-        embeddings = token_embeddings + positional_embeddings
-        embeddings_dropout = self.dropout_layer(embeddings)
-        out = self.decoders(embeddings_dropout)
-        out = self.linear(out)
-        return out
+    def forward(self, token_ids: torch.Tensor) -> torch.Tensor:
+        tok_emb = self.tokenEmbeddings_layer(token_ids)
+        pos_emb = self.positionalEmbeddings_layer(token_ids.shape[1])
+        
+        x = self.dropout_layer(tok_emb + pos_emb)
+        x = self.decoders(x)
+        logits = self.linear(x)
+        return logits
 
     

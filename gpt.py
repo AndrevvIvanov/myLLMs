@@ -32,14 +32,15 @@ class GPT(nn.Module):
         logits = self.linear(x)
         return logits
 
-    def generate(self, x: torch.Tensor, max_new_tokens: int, do_sample: bool) -> torch.Tensor:
+    def generate(self, x: torch.Tensor, max_new_tokens: int, do_sample: bool, temperature: float = 1.0) -> torch.Tensor:
         for _ in range(max_new_tokens):
             last_token_ids = x[:, -self.max_seq_len:]
             logits = self.forward(last_token_ids)
-            probas_for_last_tok = torch.softmax(logits[:, -1,:], dim = -1)
-            if not do_sample:
+            if not do_sample or temperature == 0.0:
+                probas_for_last_tok = torch.softmax(logits[:, -1,:], dim = -1)
                 new_token = torch.unsqueeze(torch.argmax(probas_for_last_tok, dim = -1), dim = 1) 
             else:
+                probas_for_last_tok = torch.softmax(logits[:, -1,:]/ temperature, dim = -1)
                 new_token = torch.multinomial(probas_for_last_tok, num_samples=1)                 
             x = torch.cat((x, new_token), dim = 1)
         return x

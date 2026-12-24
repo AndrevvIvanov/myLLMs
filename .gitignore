@@ -17,3 +17,5 @@ Thumbs.db
 *.pt
 *.pth
 *.bin
+
+data/pushkin_poetry/

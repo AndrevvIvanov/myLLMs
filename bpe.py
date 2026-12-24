@@ -1,5 +1,6 @@
 import dill
 
+
 class BPE():
     def __init__(self, vocab_size):
         self.vocab_size = vocab_size
@@ -10,17 +11,16 @@ class BPE():
         while len(tokens_vocab) < self.vocab_size:
             freqs = {} #словарь чтобы запоминать частоту каждой встреченной пары
             max_freq = -1
-            most_freq_pair = (None, None)
+            most_freq_pair = ("", "")
             
             # найти самую частую пару
             for pair in zip(corpus, corpus[1:]):
                 freqs[pair] = freqs.get(pair, 0) + 1
-                if freqs[pair] > max_freq:
-                    max_freq = freqs[pair]
+                max_freq = max(max_freq, freqs[pair])
             if not freqs:
                 break
-            for pair in freqs:
-                if freqs[pair] == max_freq:
+            for pair, freq in freqs.items():
+                if freq == max_freq:
                     most_freq_pair = pair
                     break
 
@@ -38,8 +38,8 @@ class BPE():
             tokens_vocab.append("".join(most_freq_pair))
 
         # создать на уровне экземпляра класса два словаря для перевода токенов в id и наоборот
-        self.id2token = {num:tokens_vocab[num] for num in range(self.vocab_size)} 
-        self.token2id = {tokens_vocab[num]:num for num in range(self.vocab_size)}
+        self.id2token = {num:tokens_vocab[num] for num in range(len(tokens_vocab))} 
+        self.token2id = {tokens_vocab[num]:num for num in range(len(tokens_vocab))}
 
     def encode(self, text):
         token_ids = []
